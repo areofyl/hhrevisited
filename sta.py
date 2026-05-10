@@ -6,7 +6,7 @@ from hh import run_simulation
 dt = 0.05
 tau = 0.2 / dt
 sigma = 8.0
-T_noise = 50000
+T_noise = 500000
 steps_noise = int(T_noise / dt)
 
 raw_noise = np.random.randn(steps_noise)
@@ -44,4 +44,38 @@ plt.ylabel('current (nA)')
 plt.title('Spike Triggered Average')
 plt.axhline(0, color='k', linestyle='--', linewidth=0.5)
 plt.savefig('sta.png')
+plt.show()
+
+C_spike = np.cov(snippets.T)
+
+n_random = len(snippets)
+random_indices = np.random.randint(window, steps_noise, n_random)
+random_snippets = np.array([I_noise[i - window:i] for i in random_indices])
+C_prior = np.cov(random_snippets.T)
+
+delta_C = C_spike - C_prior
+
+eigenvalues, eigenvectors = np.linalg.eigh(delta_C)
+
+idx = np.argsort(np.abs(eigenvalues))[::-1]
+eigenvalues = eigenvalues[idx]
+eigenvectors = eigenvectors[:, idx]
+
+plt.figure()
+plt.plot(time_axis, eigenvectors[:, 0], label='mode 1')
+plt.plot(time_axis, eigenvectors[:, 1], label='mode 2')
+plt.xlabel('time relative to spike (ms)')
+plt.ylabel('eigenvector')
+plt.title('Leading spike-associated covariance modes')
+plt.legend()
+plt.savefig('eigenvalues.png')
+plt.show()
+
+
+plt.figure()
+plt.plot(np.abs(eigenvalues[:20]), 'o')
+plt.xlabel('rank')
+plt.ylabel('|eigenvalue|')
+plt.title('Eigenvalue spectrum')
+plt.savefig('modes.png')
 plt.show()
