@@ -1,6 +1,5 @@
 import numpy as np
 
-
 # hh model consts
 
 C = 1.0  # membrane capacitance (uF/cm^2)
